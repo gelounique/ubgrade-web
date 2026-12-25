@@ -3,7 +3,7 @@
  */
 (function (UB) {
   'use strict';
-  const VERSION = '4.1.0';
+  const VERSION = '4.1.1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const N = window.ubNative || null;
@@ -64,10 +64,10 @@
       const badge = el('a', 'beta nd', 'TESTVERSION'); badge.href = '/'; badge.style.textDecoration = 'none'; badge.title = `Browser-Version zum Testen – Fotos komplett, Videos limitiert (${TRIAL} s Vorschau, Frame-Export mit Wasserzeichen)`;
       const a = el('a', 'dlb nd'); a.href = dl; a.target = '_blank'; a.rel = 'noopener';
       a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Download <em>Windows &amp; Mac</em></span>`;
-      a.title = 'UBGrade 4.1.0 – Setup für Windows + Installer für macOS, mit Plugins für Premiere Pro, After Effects, Photoshop & DaVinci Resolve';
+      a.title = 'UBGrade 4.1.1 – Setup für Windows + Installer für macOS, mit Plugins für Premiere Pro, After Effects, Photoshop & DaVinci Resolve';
       tb.insertBefore(badge, $('#bOpen')); ($('#bHelp') || redo).after(a);
       $('#stage').appendChild(el('div', 'wm nd', '<img src="assets/logo-un.png" alt=""><span>UBGRADE · TESTVERSION</span>'));
-      const p = $('.drop .c p'); if (p) p.insertAdjacentHTML('beforeend', `<br><a class="dll" href="${dl}" target="_blank" rel="noopener">UBGrade 4.1.0 für Windows &amp; Mac herunterladen →</a>`);
+      const p = $('.drop .c p'); if (p) p.insertAdjacentHTML('beforeend', `<br><a class="dll" href="${dl}" target="_blank" rel="noopener">UBGrade 4.1.1 für Windows &amp; Mac herunterladen →</a>`);
     }
     if (A.host) $('#bOpen').remove();
   }
@@ -483,7 +483,8 @@
     const a = el('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); return name;
   }
   function about() {
-    dialog('Über UBGrade', `<div class="about"><div class="lg"><img src="assets/logo-ub.png" alt="UB"><img src="assets/logo-un.png" alt="UN" style="height:34px"></div><h3>UBGrade</h3><div class="by">BY GELOUNIQUE</div><p>Entwickelt von <b style="color:var(--tx)">Gelo Santino Mares</b><br>Color Grading für Premiere Pro, After Effects, DaVinci Resolve & Photoshop.</p><div class="links"><a class="bt pri" href="https://uniquebaby.de" target="_blank">uniquebaby.de</a><a class="bt" href="https://instagram.com/gelounique" target="_blank">@gelounique</a></div><div class="ver">VERSION ${VERSION} · © ${new Date().getFullYear()} GELO SANTINO MARES</div></div>`, [['Schließen']]);
+    dialog('Über UBGrade', `<div class="about"><div class="lg"><canvas data-ubmark="grade"></canvas></div><div class="by">BY GELOUNIQUE</div><p>Entwickelt von <b style="color:var(--tx)">Gelo Santino Mares</b><br>Color Grading für Premiere Pro, After Effects, DaVinci Resolve & Photoshop.</p><div class="links"><a class="bt pri" href="https://uniquebaby.de" target="_blank">uniquebaby.de</a><a class="bt" href="https://instagram.com/gelounique" target="_blank">@gelounique</a></div><div class="ver">VERSION ${VERSION} · © ${new Date().getFullYear()} GELO SANTINO MARES</div></div>`, [['Schließen']]);
+    window.UBMarks && UBMarks.scan();
     if (!N) $('.about').insertAdjacentHTML('beforeend', `<p class="legal"><a href="https://uniquebaby.de/#impressum" target="_blank" rel="noopener">Impressum</a> · <a href="https://uniquebaby.de/#datenschutz" target="_blank" rel="noopener">Datenschutz</a> · Bilder bleiben auf deinem Gerät – nichts wird hochgeladen.</p>`);
     $$('.about a').forEach((a) => a.addEventListener('click', (e) => { if (N) { e.preventDefault(); N.openExternal(a.href); } }));
   }

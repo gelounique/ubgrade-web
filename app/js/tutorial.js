@@ -41,7 +41,7 @@
     { t: '5 · Vergleichen & dosieren', sel: '#gStr', alt: '#bBypass',
       b: `Klick auf <b>⊘</b> (oder Taste <b>\\</b>) für Vorher/Nachher, <b>S</b> für die Split-Ansicht.<br><br>Wirkt's zu viel? Zieh die <b>Stärke</b> unten auf <b>60–80 %</b>. Das ist der häufigste Profi-Trick – ein Look sollte das Bild verbessern, nicht übertönen.` },
     { t: (e) => (e.hosted && e.video ? '6 · Speichern & übernehmen' : '6 · Speichern & exportieren'), sel: '#bSave',
-      b: (e) => `Mit <b>Speichern</b> wird dein Look ein <b>UBGrade</b>: Er erscheint links in deiner Bibliothek und funktioniert in Premiere Pro, After Effects, DaVinci Resolve und Photoshop – und lässt sich als <b>.ubgrade</b>-Datei teilen.<br><br>${e.hosted && e.video ? 'Zum Schluss <b>OK ✓</b> unten rechts – der Grade sitzt auf deinem Clip.' : e.hosted ? 'Zum Schluss <b>OK ✓</b> – Photoshop übernimmt den Grade.' : e.video ? 'In der Testversion exportierst du einzelne Frames. Für ganze Videos: UBGrade für Windows &amp; Mac.' : 'Zum Schluss <b>Exportieren</b> unten rechts – in voller Auflösung.'}`,
+      b: (e) => `Mit <b>Speichern</b> wird dein Look ein <b>UBGrade</b>: Er erscheint links in deiner Bibliothek und funktioniert in Premiere Pro, After Effects, DaVinci Resolve und Photoshop – und lässt sich als <b>.ubgrade</b>-Datei teilen.<br><br>${e.hosted && e.video ? 'Zum Schluss <b>OK</b> unten rechts – der Grade sitzt auf deinem Clip.' : e.hosted ? 'Zum Schluss <b>OK</b> – Photoshop übernimmt den Grade.' : e.video ? 'In der Testversion exportierst du einzelne Frames. Für ganze Videos: UBGrade für Windows &amp; Mac.' : 'Zum Schluss <b>Exportieren</b> unten rechts – in voller Auflösung.'}`,
       act: () => [['Ausführliche Anleitung', () => openGuide()]] },
   ];
 
@@ -53,7 +53,7 @@
   let i = 0, root = null;
   function build() {
     root = document.createElement('div'); root.id = 'tut';
-    root.innerHTML = `<div class="spot"></div><div class="card" role="dialog" aria-label="Tutorial"><div class="hd"><span class="eb">TUTORIAL</span><span class="ct"></span><button class="x" aria-label="Schließen">✕</button></div><h3></h3><div class="bd"></div><div class="ac"></div><div class="ft"><div class="dots"></div><div class="nv"><button class="bt back">Zurück</button><button class="bt pri next">Weiter</button></div></div></div>`;
+    root.innerHTML = `<div class="spot"></div><div class="card" role="dialog" aria-label="Tutorial"><div class="hd"><span>Tutorial</span><span class="ct"></span><button class="x" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><h3></h3><div class="bd"></div><div class="ac"></div><div class="ft"><div class="dots"></div><div class="nv"><button class="bt back">Zurück</button><button class="bt pri next">Weiter</button></div></div></div>`;
     document.body.appendChild(root);
     root.querySelector('.x').onclick = close; root.querySelector('.back').onclick = () => go(i - 1); root.querySelector('.next').onclick = () => (i >= STEPS.length - 1 ? close() : go(i + 1));
     addEventListener('resize', place); addEventListener('keydown', (e) => { if (!root.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight' && e.target.tagName !== 'INPUT') go(i + 1); if (e.key === 'ArrowLeft' && e.target.tagName !== 'INPUT') go(i - 1); });
@@ -62,13 +62,13 @@
   function target() { const s = STEPS[i]; let t = typeof s.sel === 'function' ? s.sel() : s.sel ? $(s.sel) : null; if ((!t || !t.offsetParent) && s.alt) t = $(s.alt); return t && t.offsetParent ? t : null; }
   function go(n) {
     if (n < 0 || n >= STEPS.length) return; i = n; const s = STEPS[i], e = ed();
-    root.querySelector('h3').innerHTML = val(s.t, e); root.querySelector('.bd').innerHTML = val(s.b, e); root.querySelector('.ct').textContent = `${i + 1} / ${STEPS.length}`;
+    root.querySelector('h3').innerHTML = val(s.t, e); root.querySelector('.bd').innerHTML = '<div>' + val(s.b, e) + '</div>'; root.querySelector('.ct').textContent = `${i + 1} / ${STEPS.length}`;
     const ac = root.querySelector('.ac'); ac.innerHTML = '';
     (s.act ? s.act(e) : []).forEach(([label, fn]) => { const b = document.createElement('button'); b.className = 'bt'; b.textContent = label; b.onclick = async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; setTimeout(place, 350); } }; ac.appendChild(b); });
     root.querySelector('.dots').innerHTML = STEPS.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('');
-    root.querySelector('.back').style.visibility = i ? 'visible' : 'hidden'; root.querySelector('.next').textContent = i >= STEPS.length - 1 ? 'Fertig ✓' : i === 0 ? 'Los geht’s' : 'Weiter';
-    const t = target(); if (t) t.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    setTimeout(place, t ? 260 : 0);
+    root.querySelector('.back').style.visibility = i ? 'visible' : 'hidden'; root.querySelector('.next').textContent = i >= STEPS.length - 1 ? 'Fertig' : i === 0 ? 'Los geht’s' : 'Weiter';
+    const t = target(); if (t) t.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    place(); setTimeout(place, 120);
   }
   function place() {
     if (!root || !root.classList.contains('on')) return;

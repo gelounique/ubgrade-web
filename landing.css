@@ -138,6 +138,9 @@ h3{font-size:20px;letter-spacing:-.015em}
 .shot{margin:14px 0 0;border-radius:var(--r);overflow:hidden;border:1px solid #17171b;background:#050506}
 
 /* ---------- bento ---------- */
+.modes{margin-top:clamp(44px,6vw,72px)}.modes-h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-bottom:22px}
+.modes h3{margin:0 0 6px;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.045em}.modes p{margin:0;color:var(--tx2)}
+.modes .shot{position:relative;margin:0}.modes .shot img{width:100%;opacity:0;transition:opacity .45s ease}.modes .shot img:not(:first-child){position:absolute;inset:0;height:100%}.modes .shot img.on{opacity:1}
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 .bento .panel{padding:28px}
 .bento p{color:var(--tx2);font-size:15px;margin:8px 0 0}.bento b{color:var(--tx)}

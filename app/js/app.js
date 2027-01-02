@@ -3,7 +3,7 @@
  */
 (function (UB) {
   'use strict';
-  const VERSION = '4.1.1';
+  const VERSION = '4.2.0';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const N = window.ubNative || null;
@@ -19,6 +19,18 @@
   const IC = (k) => UB.icon(k);
   const ICO = { check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 12 5 5L20 6"/></svg>', x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     chev: '<svg viewBox="0 0 10 10"><path d="M1 3h8L5 8z" fill="currentColor"/></svg>', play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>', pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' };
+
+  // ============================================================ Darstellung: dark (Standard) · ultra · light — gilt für App und alle Plugins gemeinsam
+  const THEMES = ['dark', 'ultra', 'light'], root = document.documentElement;
+  const theme = () => root.dataset.theme;
+  const cssv = (k) => getComputedStyle(root).getPropertyValue(k).trim();
+  function setTheme(t, store = true) {
+    if (!THEMES.includes(t)) return; root.dataset.theme = t;
+    window.UBMARK_UB = t === 'light' ? ['#0b0b0d', '#2a2a30'] : null;
+    $$('#theme button').forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    if (store) { if (N && N.setTheme) N.setTheme(t); else { try { localStorage.setItem('ubgrade.theme', t); } catch (e) {} } }
+    dispatchEvent(new Event('ub-theme'));
+  }
 
   UB.lutStore = new Map(); UB.lutText = new Map();
   let E = null;
@@ -52,22 +64,22 @@
   function setupEdition() {
     const v = A.edition === 'video', b = document.body; b.classList.add('ed-' + A.edition); if (A.host) b.classList.add('hosted');
     const d = $('.drop .c');
-    if (v) d.innerHTML = `<img src="assets/logo-un.png" alt=""><h3>Kein Frame erhalten</h3><p>${esc(HOSTS[A.host] || 'Der Host')} hat kein Bild übergeben. Playhead auf den Clip setzen und im Effekt erneut auf <b>„UBGrade öffnen…“</b> klicken.</p>`;
-    else if (A.host) d.innerHTML = `<img src="assets/logo-un.png" alt=""><h3>Kein Bild erhalten</h3><p>Photoshop hat kein Bild übergeben. Bitte Filter › UNIQUEBABY › UBGrade… erneut starten.</p>`;
-    else d.innerHTML = `<img src="assets/logo-un.png" alt=""><h3>Bild reinziehen</h3><p>JPG, PNG, WebP, HEIC, TIFF … – gegradet wird in voller Auflösung, Export als JPEG oder PNG.<br>Videos gradest du direkt in <b>Premiere Pro</b>, <b>After Effects</b> oder <b>DaVinci Resolve</b> mit dem Effekt „UBGrade“.<br>Neu hier? Klick oben auf <b>?</b> – das Tutorial bringt dich in 6 Schritten zum ersten Look.</p><button class="bt pri" id="bOpen2">Bild öffnen</button>`;
-    if (!N && !A.host) d.innerHTML = `<img src="assets/logo-un.png" alt=""><h3>Bild oder Video reinziehen</h3><p>Fotos (JPG, PNG, WebP …) in voller Auflösung. <b>Videos</b> (MP4, MOV, WebM) in der Testversion: die ersten ${TRIAL} Sekunden, Frame-Export mit Wasserzeichen.<br>Neu hier? Klick oben auf <b>?</b> – das Tutorial bringt dich in 6 Schritten zum ersten Look.</p><button class="bt pri" id="bOpen2">Bild / Video öffnen</button>`;
+    if (v) d.innerHTML = `<img src="assets/icon-256.png" alt=""><h3>Kein Frame erhalten</h3><p>${esc(HOSTS[A.host] || 'Der Host')} hat kein Bild übergeben. Playhead auf den Clip setzen und im Effekt erneut auf <b>„UBGrade öffnen…“</b> klicken.</p>`;
+    else if (A.host) d.innerHTML = `<img src="assets/icon-256.png" alt=""><h3>Kein Bild erhalten</h3><p>Photoshop hat kein Bild übergeben. Bitte Filter › UNIQUEBABY › UBGrade… erneut starten.</p>`;
+    else d.innerHTML = `<img src="assets/icon-256.png" alt=""><h3>Bild reinziehen</h3><p>JPG, PNG, WebP, HEIC, TIFF … – gegradet wird in voller Auflösung, Export als JPEG oder PNG.<br>Videos gradest du direkt in <b>Premiere Pro</b>, <b>After Effects</b> oder <b>DaVinci Resolve</b> mit dem Effekt „UBGrade“.<br>Neu hier? Klick oben auf <b>?</b> – das Tutorial bringt dich in 6 Schritten zum ersten Look.</p><button class="bt pri" id="bOpen2">Bild öffnen</button>`;
+    if (!N && !A.host) d.innerHTML = `<img src="assets/icon-256.png" alt=""><h3>Bild oder Video reinziehen</h3><p>Fotos (JPG, PNG, WebP …) in voller Auflösung. <b>Videos</b> (MP4, MOV, WebM) in der Testversion: die ersten ${TRIAL} Sekunden, Frame-Export mit Wasserzeichen.<br>Neu hier? Klick oben auf <b>?</b> – das Tutorial bringt dich in 6 Schritten zum ersten Look.</p><button class="bt pri" id="bOpen2">Bild / Video öffnen</button>`;
     $('#fileIn').accept = A.host ? '.ubgrade,.cube' : !N ? 'image/*,video/*,.ubgrade,.cube' : 'image/*,.ubgrade,.cube';
     // web test version (ubgrade.uniquebaby.de): badge + download of the full Windows/Mac release
     if (!N) {
       b.classList.add('web'); const dl = window.UBGRADE_DOWNLOAD || 'https://ubgrade.uniquebaby.de/';
       const tb = $('.tb'), redo = $('#bRedo');
-      const badge = el('a', 'beta nd', 'TESTVERSION'); badge.href = '/'; badge.style.textDecoration = 'none'; badge.title = `Browser-Version zum Testen – Fotos komplett, Videos limitiert (${TRIAL} s Vorschau, Frame-Export mit Wasserzeichen)`;
-      const a = el('a', 'dlb nd'); a.href = dl; a.target = '_blank'; a.rel = 'noopener';
-      a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Download <em>Windows &amp; Mac</em></span>`;
-      a.title = 'UBGrade 4.1.1 – Setup für Windows + Installer für macOS, mit Plugins für Premiere Pro, After Effects, Photoshop & DaVinci Resolve';
+      const badge = el('a', 'beta nd', 'Testversion'); badge.href = '/'; badge.title = `Browser-Version zum Testen – Fotos komplett, Videos limitiert (${TRIAL} s Vorschau, Frame-Export mit Wasserzeichen)`;
+      const a = el('a', 'bt pri dlb nd'); a.href = dl; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = 'Beta anfragen';
+      a.title = 'UBGrade – Setup für Windows + Installer für macOS, mit Plugins für Premiere Pro, After Effects, Photoshop & DaVinci Resolve';
       tb.insertBefore(badge, $('#bOpen')); ($('#bHelp') || redo).after(a);
-      $('#stage').appendChild(el('div', 'wm nd', '<img src="assets/logo-un.png" alt=""><span>UBGRADE · TESTVERSION</span>'));
-      const p = $('.drop .c p'); if (p) p.insertAdjacentHTML('beforeend', `<br><a class="dll" href="${dl}" target="_blank" rel="noopener">UBGrade 4.1.1 für Windows &amp; Mac herunterladen →</a>`);
+      $('#stage').appendChild(el('div', 'wm nd', '<img src="assets/logo-un.png" alt=""><span>UBGrade Testversion</span>'));
+      const p = $('.drop .c p'); if (p) p.insertAdjacentHTML('beforeend', `<br><a class="dll" href="${dl}" target="_blank" rel="noopener">Beta für Windows &amp; Mac anfragen →</a>`);
     }
     if (A.host) $('#bOpen').remove();
   }
@@ -83,7 +95,7 @@
     $('#src').innerHTML = bits.join(' · ');
   }
   async function hostOK() {
-    busy(true, 'ÜBERNEHME');
+    busy(true, 'Grade wird übernommen');
     try {
       const out = A.args.out, rs = UB.renderChain(A.st);
       await N.writeFile(out + '.json', JSON.stringify(makeDoc(A.st, A.st.name, thumbOf())));
@@ -131,8 +143,7 @@
   function renderCats() {
     const c = $('#cats'); c.innerHTML = '';
     const cats = [['all', 'Alle', A.lib.length], ['photo', 'Foto', A.lib.filter((d) => d.mode !== 'video').length], ['video', 'Video', A.lib.filter((d) => d.mode === 'video').length]];
-    const h = el('div', 'cat', '<span style="color:var(--tx)">Meine UBGrades</span><button class="add" title="Aktuellen Look speichern">+</button>'); h.querySelector('.add').onclick = saveDialog; c.appendChild(h);
-    for (const [id, l, n] of cats) { const b = el('div', 'cat' + (A.cat === id ? ' on' : ''), `<span>${l}</span><span class="n">${n}</span>`); b.style.paddingLeft = '18px'; b.onclick = () => { A.cat = id; renderCats(); renderLooks(); }; c.appendChild(b); }
+    for (const [id, l, n] of cats) { const b = el('button', 'cat' + (A.cat === id ? ' on' : ''), `<span>${l}</span><span class="n">${n}</span>`); b.onclick = () => { A.cat = id; renderCats(); renderLooks(); }; c.appendChild(b); }
   }
   const thumbs = new Map();
   function renderLooks() {
@@ -196,7 +207,7 @@
   // ============================================================ controls
   function renderControls() {
     const H = $('#toolsH'), B = $('#toolsBody');
-    const back = '<button class="back" id="back">‹ TOOLS</button>';
+    const back = '<button class="back" id="back" title="Alle Tools" aria-label="Alle Tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>';
     if (A.sel === 'in' || A.sel === 'out') {
       H.innerHTML = `${back}<h2>${A.sel === 'in' ? 'Input' : 'Output'}</h2>`; $('#back').onclick = () => { A.sel = null; renderLane(); renderTools(); };
       const c = el('div', 'ctrls'); B.appendChild(c);
@@ -209,7 +220,7 @@
     const d = UB.TOOLS[t.type];
     H.innerHTML = `${back}<h2>${UB.NAMES[t.type]}</h2>`; $('#back').onclick = () => { A.sel = null; renderLane(); renderTools(); };
     const c = el('div', 'ctrls'); B.appendChild(c);
-    c.appendChild(el('p', 'desc', esc(d.desc) + (d.kind !== 'color' ? ' <span style="color:var(--tx2)">· räumlich</span>' : '')));
+    c.appendChild(el('p', 'desc', esc(d.desc) + (d.kind !== 'color' ? ' <b>Räumlich</b> – wirkt nicht in LUTs.' : '')));
     const r = el('div', 'row2');
     const on = el('button', 'bt' + (t.on !== false ? ' on' : ''), t.on !== false ? 'Aktiv' : 'Aus'); on.onclick = () => { t.on = t.on === false; commit(); renderLane(); renderControls(); };
     const rs = el('button', 'bt', 'Zurücksetzen'); rs.onclick = () => { t.params = UB.defaults(t.type); t.strength = 1; commit(); renderLane(); renderControls(); };
@@ -223,8 +234,8 @@
     for (const pd of d.params) {
       if (pd.group && pd.group !== grp && t.type === 'grading') { grp = pd.group; c.appendChild(el('div', 'grp', esc(grp))); }
       if (pd.type === 'wheels') wheelsUI(c, t.params.w);
-      else if (pd.type === 'curves') curveUI(c, t.params.c, [['m', 'RGB', '#fff'], ['r', 'Rot', '#ff6b7a'], ['g', 'Grün', '#6be08a'], ['b', 'Blau', '#6b98ff']], false);
-      else if (pd.type === 'huecurves') curveUI(c, t.params.h, [['hs', 'Ton/Sätt.', '#ffb6d5'], ['hh', 'Ton/Ton', '#ffb6d5'], ['hl', 'Ton/Luma', '#ffb6d5'], ['ls', 'Luma/Sätt.', '#fff']], true);
+      else if (pd.type === 'curves') curveUI(c, t.params.c, [['m', 'RGB', null], ['r', 'Rot', '#ff6b7a'], ['g', 'Grün', '#6be08a'], ['b', 'Blau', '#6b98ff']], false);
+      else if (pd.type === 'huecurves') curveUI(c, t.params.h, [['hs', 'Ton/Sätt.', null], ['hh', 'Ton/Ton', null], ['hl', 'Ton/Luma', null], ['ls', 'Luma/Sätt.', null]], true);
       else if (pd.type === 'lut') { const L = t.params.lut; c.appendChild(el('div', 'refth', L ? `${esc(L.name)} · ${L.size || ''}³` : 'Keine LUT geladen')); }
       else if (pd.type === 'match') { const m = t.params.m; c.appendChild(el('div', 'refth', m && m.thumb ? '' : 'Kein Referenzbild')); if (m && m.thumb) c.lastChild.style.backgroundImage = `url(${m.thumb})`; }
       else control(c, pd, t.params, () => renderLane());
@@ -266,7 +277,7 @@
   }
   function wheelsUI(c, w) {
     const g = el('div', 'wheels');
-    [['lift', 'LIFT · TIEFEN'], ['gamma', 'GAMMA · MITTEN'], ['gain', 'GAIN · LICHTER'], ['offset', 'OFFSET']].forEach(([k, lab]) => {
+    [['lift', 'Lift · Tiefen'], ['gamma', 'Gamma · Mitten'], ['gain', 'Gain · Lichter'], ['offset', 'Offset']].forEach(([k, lab]) => {
       const box = el('div', 'wheel', `<span>${lab}</span><div class="wh"><i></i></div><div class="lr"></div>`); const wh = box.querySelector('.wh'), pk = wh.querySelector('i');
       const pos = () => { pk.style.left = 50 + w[k].x * 50 + '%'; pk.style.top = 50 - w[k].y * 50 + '%'; };
       let d = false, sx, sy, ox, oy;
@@ -284,18 +295,18 @@
     const tabs = el('div', 'tabs'), wrap = el('div', 'curve'), cv = el('canvas'); wrap.appendChild(cv);
     const isHue = () => neutral && A.tabs[key] !== 'ls';
     const pts = () => { const k = A.tabs[key]; if (!data[k] || (neutral && k === 'ls' && !data[k].length)) data[k] = neutral ? (k === 'ls' ? [[0, 0.5], [1, 0.5]] : []) : [[0, 0], [1, 1]]; return data[k]; };
-    const col = () => tabsDef.find((x) => x[0] === A.tabs[key])[2];
+    const col = () => tabsDef.find((x) => x[0] === A.tabs[key])[2] || cssv('--ac');
     const drawTabs = () => { tabs.innerHTML = ''; tabsDef.forEach(([k, l]) => { const b = el('button', A.tabs[key] === k ? 'on' : '', l); b.onclick = () => { A.tabs[key] = k; drawTabs(); draw(); }; tabs.appendChild(b); }); };
     const draw = () => {
       const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round((cv.clientWidth || 300) * dpr); cv.width = cv.height = W; const x = cv.getContext('2d');
-      x.fillStyle = '#0a0a0c'; x.fillRect(0, 0, W, W);
+      const bg = cssv('--field'), ink = theme() === 'light' ? '11,11,13' : '244,244,246'; x.fillStyle = bg; x.fillRect(0, 0, W, W);
       if (isHue()) { const gr = x.createLinearGradient(0, 0, W, 0); for (let i = 0; i <= 12; i++) { const h = UB.hsv(i / 12, 0.8, 0.9); gr.addColorStop(i / 12, `rgb(${h.map((v) => (v * 255) | 0)})`); } x.globalAlpha = 0.18; x.fillStyle = gr; x.fillRect(0, 0, W, W); x.globalAlpha = 1; x.fillRect(0, W - 5 * dpr, W, 5 * dpr); }
-      x.strokeStyle = 'rgba(255,255,255,.06)'; for (let i = 1; i < 4; i++) { const p = Math.round(i * W / 4) + 0.5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, W); x.moveTo(0, p); x.lineTo(W, p); x.stroke(); }
-      x.strokeStyle = 'rgba(255,255,255,.15)'; x.beginPath(); if (neutral) { x.moveTo(0, W / 2); x.lineTo(W, W / 2); } else { x.moveTo(0, W); x.lineTo(W, 0); } x.stroke();
+      x.strokeStyle = `rgba(${ink},.08)`; for (let i = 1; i < 4; i++) { const p = Math.round(i * W / 4) + 0.5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, W); x.moveTo(0, p); x.lineTo(W, p); x.stroke(); }
+      x.strokeStyle = `rgba(${ink},.2)`; x.beginPath(); if (neutral) { x.moveTo(0, W / 2); x.lineTo(W, W / 2); } else { x.moveTo(0, W); x.lineTo(W, 0); } x.stroke();
       const P = pts(); const f = isHue() ? UB.spline.periodic(P) : UB.spline.monotone([...P].sort((a, b) => a[0] - b[0]));
       x.strokeStyle = col(); x.lineWidth = 1.6 * dpr; x.beginPath();
       for (let i = 0; i <= 160; i++) { const u = i / 160, y = isHue() && !P.length ? 0.5 : f(u); const py = (1 - Math.max(0, Math.min(1, y))) * W; i ? x.lineTo(u * W, py) : x.moveTo(u * W, py); } x.stroke();
-      P.forEach(([u, y]) => { x.fillStyle = '#0a0a0c'; x.strokeStyle = '#fff'; x.lineWidth = 1.5 * dpr; x.beginPath(); x.arc(u * W, (1 - y) * W, 4 * dpr, 0, 7); x.fill(); x.stroke(); });
+      P.forEach(([u, y]) => { x.fillStyle = bg; x.strokeStyle = cssv('--ac'); x.lineWidth = 2 * dpr; x.beginPath(); x.arc(u * W, (1 - y) * W, 5 * dpr, 0, 7); x.fill(); x.stroke(); });
     };
     let di = -1; const nrm = (e) => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height))]; };
     cv.addEventListener('pointerdown', (e) => { const P = pts(), [u, y] = nrm(e), tol = 10 / cv.getBoundingClientRect().width; di = P.findIndex(([a, b]) => Math.abs(a - u) < tol && Math.abs(b - y) < tol); if (di < 0) { P.push([u, y]); P.sort((a, b) => a[0] - b[0]); di = P.findIndex((q) => q[0] === u); } cv.setPointerCapture(e.pointerId); draw(); A.dirty = true; });
@@ -303,6 +314,7 @@
     cv.addEventListener('pointerup', () => { if (di >= 0) { di = -1; commit(); } });
     cv.addEventListener('dblclick', (e) => { const P = pts(), [u, y] = nrm(e), tol = 12 / cv.getBoundingClientRect().width; const i = P.findIndex(([a, b]) => Math.abs(a - u) < tol && Math.abs(b - y) < tol); if (i >= 0 && (neutral || (i > 0 && i < P.length - 1))) { P.splice(i, 1); draw(); commit(); } });
     drawTabs(); c.append(tabs, wrap, el('div', 'hint', 'Klicken = Punkt · Ziehen = formen · Doppelklick = Punkt löschen')); requestAnimationFrame(draw);
+    addEventListener('ub-theme', function h() { if (cv.isConnected) draw(); else removeEventListener('ub-theme', h); });
   }
   async function action(id, t) {
     if (id === 'loadLut') { const f = await pick('.cube'); if (f) setLut(f.name, await f.text(), t); return; }
@@ -329,7 +341,7 @@
 
   // ============================================================ chain lane
   function renderLane() {
-    const L = $('#lane'); L.innerHTML = ''; const inner = el('div', 'lane-in'); L.appendChild(inner);
+    const L = $('#lane'), sl = L.scrollLeft; L.innerHTML = ''; const inner = el('div', 'lane-in'); L.appendChild(inner);
     const link = () => inner.appendChild(el('div', 'link'));
     const io = (id, name, sub, icon) => { const c = el('div', 'chip io' + (A.sel === id ? ' sel' : ''), `<div class="art">${IC(icon)}</div><div class="nm">${name}</div><div class="sm">${sub}</div>`); c.onclick = () => { A.sel = A.sel === id ? null : id; renderLane(); renderTools(); }; inner.appendChild(c); };
     const prof = UB.Color.PROFILES.find((p) => p.id === A.st.input.profile) || UB.Color.PROFILES[0];
@@ -345,10 +357,12 @@
       c.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); const left = c.classList.contains('dropL'); c.classList.remove('dropL', 'dropR'); dropAt(e, i + (left ? 0 : 1)); };
       inner.appendChild(c); link();
     });
-    const add = el('div', 'chip add', '+'); add.title = 'Tool hinzufügen'; add.onclick = () => pop(add, UB.CATS.flatMap((c) => [{ g: c.title }, ...c.tools.map((tp) => ({ t: UB.NAMES[tp], i: UB.TOOLS[tp].icon, f: () => addTool(tp) }))]));
+    const add = el('div', 'chip add', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'); add.title = 'Tool hinzufügen'; add.onclick = () => pop(add, UB.CATS.flatMap((c) => [{ g: c.title }, ...c.tools.map((tp) => ({ t: UB.NAMES[tp], i: UB.TOOLS[tp].icon, f: () => addTool(tp) }))]));
     add.ondragover = (e) => e.preventDefault(); add.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); dropAt(e, A.st.chain.length); };
     inner.appendChild(add); link(); io('out', 'Output', 'Rec.709', 'output');
     L.ondragover = (e) => e.preventDefault(); L.ondrop = (e) => { e.preventDefault(); dropAt(e, A.st.chain.length); };
+    L.scrollLeft = sl; const sc = $('.chip.sel', L);   // lange Chain: ausgewähltes Tool sichtbar halten
+    if (sc) { const a = L.getBoundingClientRect(), b = sc.getBoundingClientRect(); if (b.left < a.left + 8) L.scrollLeft += b.left - a.left - 24; else if (b.right > a.right - 8) L.scrollLeft += b.right - a.right + 120; }
   }
   function dropAt(e, idx) {
     const type = e.dataTransfer.getData('ub/tool'), uid = e.dataTransfer.getData('ub/move');
@@ -413,7 +427,7 @@
   function setMode(m) {
     const vt = !!A.web && (m === 'video' || (m == null && A.st.mode === 'video'));   // web: limited video test
     A.st.mode = vt ? 'video' : A.edition; document.body.classList.toggle('vtest', vt);
-    $('#mode span').textContent = vt ? 'VIDEO · TESTVERSION' : A.edition === 'video' ? 'VIDEO · ' + (HOSTS[A.host] || '').toUpperCase() : A.host ? 'FOTO · PHOTOSHOP' : 'FOTO';
+    $('#mode span').textContent = vt ? 'Video' : A.edition === 'video' ? HOSTS[A.host] || 'Video' : A.host ? 'Photoshop' : 'Foto';
     buildActions(); A.dirty = true;
   }
 
@@ -425,12 +439,12 @@
   function commit() { pushUndo(); A.dirty = true; }
 
   // ============================================================ status bar
-  function updateStatus() { $('#gname').textContent = A.st.name; $('#gStrV').textContent = ((A.st.strength ?? 1) * 100).toFixed(1) + ' %'; }
+  function updateStatus() { $('#gname').textContent = A.st.name; $('#gStrV').textContent = Math.round((A.st.strength ?? 1) * 100) + ' %'; if (A.strR) A.strR.draw(); }
   function buildActions() {
     const a = $('#actions'); a.innerHTML = '';
     if (A.host) {
-      const x = el('button', 'ok', ICO.x); x.title = 'Abbrechen (Esc)'; x.onclick = () => N.quit(1);
-      const y = el('button', 'ok y', ICO.check); y.title = 'OK – Grade übernehmen (Enter)'; y.onclick = hostOK; a.append(x, y); return;
+      const x = el('button', 'bt exp', 'Abbrechen'); x.title = 'Abbrechen (Esc)'; x.onclick = () => N.quit(1);
+      const y = el('button', 'bt pri exp', ICO.check + 'OK'); y.title = 'Grade übernehmen (Enter)'; y.onclick = hostOK; a.append(x, y); return;
     }
     if (document.body.classList.contains('vtest')) {
       const f = el('button', 'bt exp', 'Frame exportieren'); f.title = 'Aktuellen Frame als JPEG (max. 1920 px, mit Wasserzeichen)'; f.onclick = () => exportImage('jpg', 1920);
@@ -447,20 +461,20 @@
     bg.appendChild(d); bg.onpointerdown = (e) => e.target === bg && close(); document.body.appendChild(bg); return d;
   }
   function saveDialog() {
-    const d = dialog('UBGrade speichern', `<p>Speichert die komplette Chain inkl. LUTs in „Meine UBGrades“.</p><div class="fld"><label>NAME</label><input id="sn" maxlength="48" value="${esc(A.st.name === 'Unbenannt' ? '' : A.st.name)}" placeholder="z. B. Pink Haze"></div>`, [['Abbrechen'], ['Speichern', 'pri', (x) => save(x.querySelector('#sn').value.trim() || 'Mein UBGrade')]]);
+    const d = dialog('UBGrade speichern', `<p>Speichert die komplette Chain inkl. LUTs in „Meine UBGrades“.</p><div class="fld"><label>Name</label><input id="sn" maxlength="48" value="${esc(A.st.name === 'Unbenannt' ? '' : A.st.name)}" placeholder="z. B. Sommer 35 mm"></div>`, [['Abbrechen'], ['Speichern', 'pri', (x) => save(x.querySelector('#sn').value.trim() || 'Mein UBGrade')]]);
     const i = d.querySelector('#sn'); setTimeout(() => i.focus(), 30); i.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { save(i.value.trim() || 'Mein UBGrade'); d.parentElement.remove(); } };
   }
   async function save(name) { A.st.name = name; const doc = makeDoc(A.st, name, thumbOf()); const ex = A.lib.find((x) => x.name === name); if (ex) doc.id = ex.id; await storeDoc(doc); await loadLib(); A.libSel = doc.id; renderCats(); renderLooks(); updateStatus(); toast('<b>' + esc(name) + '</b> gespeichert'); }
-  function renameDoc(d) { const x = dialog('Umbenennen', `<div class="fld"><label>NAME</label><input id="rn" value="${esc(d.name)}"></div>`, [['Abbrechen'], ['OK', 'pri', async (dd) => { const n = dd.querySelector('#rn').value.trim(); if (!n) return; await removeDoc(d); d.name = n; delete d._file; await storeDoc(d); await loadLib(); renderCats(); renderLooks(); }]]); setTimeout(() => x.querySelector('#rn').select(), 30); }
+  function renameDoc(d) { const x = dialog('Umbenennen', `<div class="fld"><label>Name</label><input id="rn" value="${esc(d.name)}"></div>`, [['Abbrechen'], ['OK', 'pri', async (dd) => { const n = dd.querySelector('#rn').value.trim(); if (!n) return; await removeDoc(d); d.name = n; delete d._file; await storeDoc(d); await loadLib(); renderCats(); renderLooks(); }]]); setTimeout(() => x.querySelector('#rn').select(), 30); }
   async function exportDoc(d) { const c = clone(d); delete c._file; await saveFile(safe(d.name) + '.ubgrade', JSON.stringify(c, null, 1)); }
   function exportDialog() {
     if (!A.media) return toast('Erst ein Bild öffnen', true); let fmt = 'jpg', size = 'orig';
-    const d = dialog('Exportieren', `<div class="fld"><label>FORMAT</label><div class="radios" id="xf"><button data-v="jpg" class="on">JPEG · 95</button><button data-v="png">PNG</button></div></div><div class="fld"><label>GRÖSSE</label><div class="radios" id="xs"><button data-v="orig" class="on">Original</button><button data-v="4096">4096 px</button><button data-v="2048">2048 px</button></div></div>`, [['Abbrechen'], ['Exportieren', 'pri', () => { exportImage(fmt, size); }]]);
+    const d = dialog('Exportieren', `<div class="fld"><label>Format</label><div class="radios" id="xf"><button data-v="jpg" class="on">JPEG · 95</button><button data-v="png">PNG</button></div></div><div class="fld"><label>Größe</label><div class="radios" id="xs"><button data-v="orig" class="on">Original</button><button data-v="4096">4096 px</button><button data-v="2048">2048 px</button></div></div>`, [['Abbrechen'], ['Exportieren', 'pri', () => { exportImage(fmt, size); }]]);
     const radio = (id, f) => $$('#' + id + ' button', d).forEach((b) => (b.onclick = () => { $$('#' + id + ' button', d).forEach((x) => x.classList.toggle('on', x === b)); f(b.dataset.v); }));
     radio('xf', (v) => (fmt = v)); radio('xs', (v) => (size = v));
   }
   async function exportImage(fmt, size) {
-    if (!E.hasSource()) return; busy(true, 'EXPORT');
+    if (!E.hasSource()) return; busy(true, 'Bild wird exportiert');
     try { let w = E.srcW, h = E.srcH; const s = Math.min(1, (size === 'orig' ? E.maxTex : +size) / Math.max(w, h)); w = Math.round(w * s); h = Math.round(h * s);
       let c = E.renderToCanvas(UB.renderChain(A.st), w, h); if (A.web && A.st.mode === 'video') c = await watermark(c);
       const b = await new Promise((r) => c.toBlob(r, fmt === 'png' ? 'image/png' : 'image/jpeg', 0.95));
@@ -471,10 +485,10 @@
     const c = el('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
     const u = Math.max(c.width, c.height) / 100, logo = new Image(); logo.src = 'assets/logo-un.png'; try { await logo.decode(); } catch (e) {}
     g.save(); g.globalAlpha = 0.16; g.translate(c.width / 2, c.height / 2); g.rotate(-Math.PI / 12); g.fillStyle = '#fff'; g.font = `700 ${u * 3.4}px 'Instrument Sans', system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let y = -c.height; y <= c.height; y += u * 16) for (let x = -c.width; x <= c.width; x += u * 46) g.fillText('UBGRADE · TESTVERSION', x + ((y / (u * 16)) & 1) * u * 23, y);
+    for (let y = -c.height; y <= c.height; y += u * 16) for (let x = -c.width; x <= c.width; x += u * 46) g.fillText('UBGrade Testversion', x + ((y / (u * 16)) & 1) * u * 23, y);
     g.restore(); g.save(); g.globalAlpha = 0.85; const lh = u * 3.2;
     if (logo.naturalWidth) g.drawImage(logo, c.width - u * 2 - lh * logo.naturalWidth / logo.naturalHeight - u * 21, c.height - u * 2 - lh, lh * logo.naturalWidth / logo.naturalHeight, lh);
-    g.fillStyle = '#fff'; g.font = `600 ${u * 1.5}px 'JetBrains Mono', ui-monospace, monospace`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('UBGRADE.UNIQUEBABY.DE', c.width - u * 2, c.height - u * 2 - lh / 2); g.restore();
+    g.fillStyle = '#fff'; g.font = `600 ${u * 1.6}px 'Instrument Sans', system-ui, sans-serif`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('ubgrade.uniquebaby.de', c.width - u * 2, c.height - u * 2 - lh / 2); g.restore();
     return c;
   }
   async function exportLut() { const p = await saveFile(safe('UBGrade_' + A.st.name) + '.cube', UB.writeCube(E.bakeLUT(UB.renderChain(A.st), 33), 33, 'UBGrade ' + A.st.name)); if (p) toast('<b>LUT exportiert</b> – räumliche Tools (Optik, Korn …) sind in LUTs nicht enthalten'); }
@@ -483,19 +497,19 @@
     const a = el('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); return name;
   }
   function about() {
-    dialog('Über UBGrade', `<div class="about"><div class="lg"><canvas data-ubmark="grade"></canvas></div><div class="by">BY GELOUNIQUE</div><p>Entwickelt von <b style="color:var(--tx)">Gelo Santino Mares</b><br>Color Grading für Premiere Pro, After Effects, DaVinci Resolve & Photoshop.</p><div class="links"><a class="bt pri" href="https://uniquebaby.de" target="_blank">uniquebaby.de</a><a class="bt" href="https://instagram.com/gelounique" target="_blank">@gelounique</a></div><div class="ver">VERSION ${VERSION} · © ${new Date().getFullYear()} GELO SANTINO MARES</div></div>`, [['Schließen']]);
+    dialog('Über UBGrade', `<div class="about"><div class="lg"><canvas data-ubmark="grade"></canvas></div><div class="by">by gelounique</div><p>Entwickelt von <b>Gelo Santino Mares</b><br>Color Grading für Premiere Pro, After Effects, DaVinci Resolve & Photoshop.</p><div class="links"><a class="bt pri" href="https://uniquebaby.de" target="_blank">uniquebaby.de</a><a class="bt" href="https://instagram.com/gelounique" target="_blank">@gelounique</a></div><div class="ver">Version ${VERSION} · © ${new Date().getFullYear()} Gelo Santino Mares</div></div>`, [['Schließen']]);
     window.UBMarks && UBMarks.scan();
     if (!N) $('.about').insertAdjacentHTML('beforeend', `<p class="legal"><a href="https://uniquebaby.de/#impressum" target="_blank" rel="noopener">Impressum</a> · <a href="https://uniquebaby.de/#datenschutz" target="_blank" rel="noopener">Datenschutz</a> · Bilder bleiben auf deinem Gerät – nichts wird hochgeladen.</p>`);
     $$('.about a').forEach((a) => a.addEventListener('click', (e) => { if (N) { e.preventDefault(); N.openExternal(a.href); } }));
   }
   function pop(anchor, items) {
     $$('.pop').forEach((p) => p.remove()); const p = el('div', 'pop');
-    items.forEach((it) => { if (it.g) { p.appendChild(el('div', 'g', esc(it.g).toUpperCase())); return; } const b = el('button', '', (it.i ? IC(it.i) : '') + '<span>' + esc(it.t) + '</span>'); b.onclick = () => { p.remove(); it.f(); }; p.appendChild(b); });
+    items.forEach((it) => { if (it.g) { p.appendChild(el('div', 'g', esc(it.g))); return; } const b = el('button', '', (it.i ? IC(it.i) : '') + '<span>' + esc(it.t) + '</span>'); b.onclick = () => { p.remove(); it.f(); }; p.appendChild(b); });
     document.body.appendChild(p); const r = anchor.getBoundingClientRect(); p.style.left = Math.max(6, Math.min(innerWidth - p.offsetWidth - 6, r.left)) + 'px'; p.style.top = Math.max(6, Math.min(innerHeight - p.offsetHeight - 6, r.top - p.offsetHeight - 6 > 0 && r.top > innerHeight / 2 ? r.top - p.offsetHeight - 6 : r.bottom + 4)) + 'px';
     setTimeout(() => addEventListener('pointerdown', function h(e) { if (!p.contains(e.target)) { p.remove(); removeEventListener('pointerdown', h); } }), 0);
   }
   function toast(h, err, ms = 2800) { const t = el('div', 'tst' + (err ? ' err' : ''), h); $('#toast').appendChild(t); setTimeout(() => t.remove(), ms); }
-  function busy(on, t) { let b = $('.busy'); if (on) { if (!b) { b = el('div', 'busy'); document.body.appendChild(b); } b.textContent = t || ''; } else if (b) b.remove(); }
+  function busy(on, t) { let b = $('.busy'); if (on) { if (!b) { b = el('div', 'busy'); document.body.appendChild(b); } b.innerHTML = '<span><i></i>' + esc(t || '') + '</span>'; } else if (b) b.remove(); }
   function pick(accept) { return new Promise((r) => { const i = el('input'); i.type = 'file'; i.accept = accept; i.onchange = () => r(i.files[0] || null); i.click(); }); }
 
   // ============================================================ viewer loop
@@ -529,11 +543,17 @@
     $('#bFalse').onclick = () => { A.view.mode = A.view.mode ? 0 : 1; $('#bFalse').classList.toggle('on', !!A.view.mode); A.dirty = true; };
     $('#notch').onclick = () => { A.scopes = !A.scopes; $('#scopes').classList.toggle('on', A.scopes); A.dirty = true; };
     $$('#scopeTabs button').forEach((b) => (b.onclick = () => { A.scope = b.dataset.m; $$('#scopeTabs button').forEach((x) => x.classList.toggle('on', x === b)); A.dirty = true; }));
-    // strength scrub (drag left/right on the status cell)
-    const gs = $('#gStr'); let sd = false, sx = 0, sv = 0;
-    gs.onpointerdown = (e) => { sd = true; gs.setPointerCapture(e.pointerId); sx = e.clientX; sv = A.st.strength ?? 1; };
-    gs.onpointermove = (e) => { if (!sd) return; A.st.strength = Math.max(0, Math.min(1, sv + (e.clientX - sx) / 300)); updateStatus(); A.dirty = true; };
-    gs.onpointerup = () => { if (sd) { sd = false; commit(); } }; gs.ondblclick = () => { A.st.strength = 1; updateStatus(); commit(); };
+    // Stärke: Regler in der Fußleiste
+    A.strR = rng($('#gStr .rr'), { min: 0, max: 1, step: 0.01, def: 1, get: () => A.st.strength ?? 1, set: (v) => { A.st.strength = v; $('#gStrV').textContent = Math.round(v * 100) + ' %'; }, commit });
+    // Darstellung
+    $$('#theme button').forEach((b) => (b.onclick = () => setTheme(b.dataset.t))); setTheme(theme(), false); if (N && N.onTheme) N.onTheme((t) => t !== theme() && setTheme(t, false));
+    $('#bAdd').onclick = saveDialog;
+    // Primär-Buttons: Invert-Kreis wächst von der Eintrittsstelle der Maus
+    document.addEventListener('pointerover', (e) => {
+      const b = e.target.closest && e.target.closest('.bt.pri'); if (!b || b.contains(e.relatedTarget)) return; const r = b.getBoundingClientRect();
+      if (!b.querySelector('.hx')) { b.appendChild(el('span', 'hx')); b.offsetWidth; }
+      b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); b.style.setProperty('--d', Math.hypot(r.width, r.height) * 2.1 + 'px');
+    });
     // split drag
     const sp = $('#split'); let spd = false; sp.onpointerdown = (e) => { spd = true; sp.setPointerCapture(e.pointerId); };
     sp.onpointermove = (e) => { if (!spd) return; const r = $('#cv').getBoundingClientRect(); A.view.split = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); A.dirty = true; }; sp.onpointerup = () => (spd = false);
@@ -569,6 +589,6 @@
     });
   }
 
-  UB.app = { A, get engine() { return E; }, setImage, addTool, save, importDoc, blob: () => blob(A.st, UB.renderChain(A.st)) };
+  UB.app = { A, setTheme, get engine() { return E; }, setImage, addTool, save, importDoc, blob: () => blob(A.st, UB.renderChain(A.st)) };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(window.UB = window.UB || {});

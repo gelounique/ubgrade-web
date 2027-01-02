@@ -73,7 +73,7 @@
   }
   function chips() {
     const sc = $('#cmpScenes');
-    sc.innerHTML = '<span class="chip-lbl">SZENE</span>';
+    sc.innerHTML = '<span class="chip-lbl">Szene</span>';
     SCENES.forEach((s, i) => { const b = document.createElement('button'); b.className = 'chip' + (i === scene ? ' on' : ''); b.textContent = s.name; b.setAttribute('role', 'tab'); b.onclick = () => setScene(i); sc.appendChild(b); });
   }
   // jeder Look = Kamera-Input (LOG → Rec.709) + Tools – wie im Plugin
@@ -152,4 +152,11 @@
       show(`Senden hat gerade nicht geklappt. <a class="tl" href="${mailto}">Meldung per E-Mail-Programm schicken</a> – der Text ist schon drin.`, true);
     } finally { send.disabled = false; send.textContent = 'Meldung senden'; }
   });
+
+  // ---------------------------------------------------------------- Dark / Ultra Dark / Light: Vorschau umschalten
+  const modes = $('#modes');
+  if (modes) $$('.chip', modes).forEach((b) => (b.onclick = () => {
+    $$('.chip', modes).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+    $$('.shot img', modes).forEach((im) => { im.loading = 'eager'; im.classList.toggle('on', im.dataset.m === b.dataset.m); });
+  }));
 })();

@@ -121,7 +121,7 @@ function render(g,n,t,c){PX=c.k||1;
   for(a=0;a<25;a++){R=a?a<9?2.2:4.6:0;e=a<9?a*PI/4:(a-9)*PI/8;o.globalAlpha=a?a<9?.13:.07:.16;o.drawImage(q,Math.cos(e)*R,Math.sin(e)*R,z.width,z.height)}}
   g.save();g.globalAlpha=.32+.04*Math.sin(t*1.6)+(m.boost?m.boost(t):0);g.imageSmoothingQuality='high';g.drawImage(z,0,0,tw,H);g.restore()}
  /* 3) UB + Wort */
- g.save();g.translate(PAD,TOP+BL-UBH+1);g.scale(UBH/200,UBH/200);g.fillStyle=lin(g,0,0,0,200,[0,m.ub[0],.35,m.ub[0],1,m.ub[1]]);g.fill(P.ub.p);g.restore();
+ g.save();g.translate(PAD,TOP+BL-UBH+1);g.scale(UBH/200,UBH/200);var u=window.UBMARK_UB||m.ub;g.fillStyle=lin(g,0,0,0,200,[0,u[0],.35,u[0],1,u[1]]);g.fill(P.ub.p);g.restore();
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(B,0,0);g.restore();
 }
 var NOAR=!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1'));

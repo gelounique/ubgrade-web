@@ -15,7 +15,7 @@
   UB.NAMES = {
     basic: 'Basis-Ton', curves: 'Kurven', gradient: 'Verlaufsfilter', vignette: 'Vignette', bw: 'Schwarzweiß',
     diffusion: 'Diffusion', halation: 'Halation', ca: 'Farbsaum', lens: 'Linse',
-    wheels: 'Farbräder', grading: 'Split-Toning', hsl: 'HSL', huecurves: 'Farbton-Kurven', wb: 'Weißabgleich', match: 'Shot Match',
+    wheels: 'Farbräder', grading: 'Split-Toning', hsl: 'HSL', huecurves: 'Farbkurven', wb: 'Weißabgleich', match: 'Shot Match',
     film: 'Film-Charakter', lut: 'LUT', fade: 'Matte', bleach: 'Bleach Bypass', grain: 'Korn',
     sharpen: 'Schärfe', clarity: 'Klarheit', letterbox: 'Letterbox', input: 'Input',
   };

@@ -136,7 +136,7 @@ function init(){
  function still(){all.forEach(function(m){m.draw(1.1)})}
  window.UBMarks={all:all,scan:scan,draw:function(t){all.forEach(function(m){m.draw(t)})},render:render,width:width,H:H};
  scan();
- addEventListener('resize',function(){if(RED.matches)still()});
+ addEventListener('resize',function(){if(RED.matches)still()});addEventListener('ub-theme',still);
  var last=-99;(function f(ms){requestAnimationFrame(f);if(RED.matches){if(last!==-1){last=-1;still()}return}if(ms-last<22||document.hidden||window.UBMARK_STOP)return;last=ms;for(var i=all.length;i--;){var m=all[i];if(!m.cv.isConnected){if(io)io.unobserve(m.cv);m.cv.__ubm=null;all.splice(i,1);continue}if(m.vis)m.draw(ms/1000)}})(0)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
